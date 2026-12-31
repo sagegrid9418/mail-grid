@@ -4,20 +4,6 @@ A desktop email workspace for local development. Create named test accounts, cap
 
 Mail Grid binds to `127.0.0.1`. It has no internet delivery route, cloud account, or public HTTP API.
 
-## Download Mail Grid
-
-Get Mail Grid from **[mail-dev.sagegrid.org](https://mail-dev.sagegrid.org)** or download the **[0.3.2 beta on GitHub](https://github.com/sagegrid9418/mail-grid/releases/tag/v0.3.2)**:
-
-| Platform | Installer |
-| --- | --- |
-| macOS — Intel and Apple Silicon | [Universal DMG](https://github.com/sagegrid9418/mail-grid/releases/download/v0.3.2/Mail-Grid-0.3.2-macOS-Universal.dmg) |
-| Windows — x64 | [Setup EXE](https://github.com/sagegrid9418/mail-grid/releases/download/v0.3.2/Mail-Grid-0.3.2-Windows-x64-Setup.exe) |
-| Linux — Debian/Ubuntu AMD64 | [DEB package](https://github.com/sagegrid9418/mail-grid/releases/download/v0.3.2/mail-grid_0.3.2_amd64.deb) |
-
-See the [installation instructions](packaging/INSTALL.txt) and download [SHA256SUMS](https://github.com/sagegrid9418/mail-grid/releases/download/v0.3.2/SHA256SUMS) to check your installer. GitHub release assets also include signed per-platform verification metadata. Installers stay outside Git source history.
-
-These are beta builds. macOS uses ad-hoc signing without notarization, and Windows has no paid publisher certificate; OS security prompts may appear. Native installation/update checks on Windows, Linux and Apple Silicon remain outstanding. See [release verification](SIGNING.md).
-
 ## Run from source
 
 Requires Node.js 22.12 or newer, Go 1.27, and the build tools for your operating system. Python 3 is used by the protocol integration test.
@@ -93,11 +79,22 @@ npm run test:desktop
 
 The protocol test uses temporary data and high loopback ports. It exercises SMTP capture, catch-all routing, MIME and attachments, IMAP access, compose/Sent, POP3 deletion, and persistence. The desktop test uses a separate application data directory.
 
-## Build installers
+## Beta packages
 
-See [packaging/README.md](packaging/README.md) for current universal macOS DMG, Windows NSIS EXE and Linux DEB builds, and [RELEASING.md](RELEASING.md) for signed per-OS release bundles. Generated installers are not committed to this source repository.
+```sh
+npm run make
+```
 
-Paid Apple/Windows certificates and notarization are optional. Free Ed25519 release verification and checksums remain required. Test real installation, updating, startup, notifications and Thunderbird on each target before claiming native compatibility.
+Build on the target operating system. Outputs are written to `out/make`: Windows Setup EXE, macOS DMG/ZIP, and Linux DEB/RPM. Linux package creation needs the native `dpkg`/RPM tools. Go binaries are built without CGO. Set `MAILGRID_ARCH=x64` or `arm64` before building to select another supported architecture and pass the same architecture to Electron Forge.
+
+The CI workflow builds Windows x64, Linux x64, and both macOS architectures. These are beta artifacts; no release is published automatically.
+
+## Public release gates
+
+- Validate installation, login startup, tray behavior, and Thunderbird on clean Windows 11, macOS Intel/Apple Silicon, and Ubuntu 24.04 machines.
+- Sign Windows installers and sign/notarize macOS artifacts. Forge reads `WINDOWS_CERTIFICATE_FILE` / `WINDOWS_CERTIFICATE_PASSWORD` and `APPLE_SIGN_IDENTITY` / `APPLE_ID` / `APPLE_APP_SPECIFIC_PASSWORD` / `APPLE_TEAM_ID` from the build environment.
+- Add authenticated update delivery and verify upgrade/recovery behavior before offering a public stable release. Automatic updates are not enabled in this beta.
+- Gather beta feedback on setup, mailbox navigation, and message inspection. Keep Outlook/Apple Mail validation, richer compose tools, project grouping, and automated testing APIs on the next-release roadmap.
 
 ## Architecture
 
@@ -137,9 +134,15 @@ The mail engine uses go-smtp, go-imap, go-imap-sql, and SQLite. Exact dependency
 - Click an account header to expand or collapse it. Accounts expand independently. Clicking an expanded folder opens that mailbox. Each account’s expansion state is saved immediately and restored after closing or restarting; changing the app theme preserves it.
 - `npm run test:sidebar` verifies account expansion, restart persistence, unread badge updates, hidden-window IMAP changes, and clearing counts after reading or moving mail to Trash.
 
-## Installer builds
+## Downloadable local installers
 
-Building locally writes installers, `INSTALL.txt` and `SHA256SUMS` to `out/installers/`. See [installer build instructions](packaging/README.md) for reproducible builds with `npm run installers`. Published downloads are linked above.
+The current beta installers are collected in `out/installers/`:
+
+- `Mail-Grid-0.3.2-macOS-Universal.dmg` — Universal macOS, native Intel and Apple Silicon.
+- `Mail-Grid-0.3.2-Windows-x64-Setup.exe` — Windows x64, per-user NSIS installer with Start menu shortcut and uninstaller.
+- `mail-grid_0.3.2_amd64.deb` — Ubuntu/Debian AMD64, install with `sudo apt install ./mail-grid_0.3.2_amd64.deb`.
+
+`INSTALL.txt` explains installation, and `SHA256SUMS` verifies the files. The Mac beta uses local/ad-hoc signatures; the Windows beta is unsigned. Paid platform certificates and notarization are optional. Free release signatures/checksums are required. Native clean-machine installation/update tests remain necessary before claiming platform verification. See [installer build instructions](packaging/README.md) for reproducible builds with `npm run installers`.
 
 ## macOS system registration and local signing
 
@@ -149,9 +152,13 @@ On its first installed launch with notifications enabled, Mail Grid makes a nati
 
 The sidebar footer stays fixed while the account list scrolls, even with many expanded accounts. Copy confirmations identify the field (for example, “Mail host copied to clipboard” or “SMTP port copied to clipboard”) without exposing the copied password.
 
-## Desktop updates
+## Release website and desktop updates (0.3.0)
 
-Mail Grid uses a signed release feed at `https://mail-dev.sagegrid.org`. The release website and admin application are maintained separately and are not included in this repository. The app user chooses Manual or Automatic downloads; installation always requires **Update now**. See [RELEASING.md](RELEASING.md) and [SIGNING.md](SIGNING.md) for release verification and update-service requirements.
+The source now includes a signed release feed, desktop update details/indicator, manual or automatic downloads with explicit installation approval, and a single Laravel 12/Blade/MySQL website under `website/`. Production domain: `https://mail-dev.sagegrid.org`. The website supports PHP 8.2, a single owner with optional 2FA, resumable bundle uploads, draft review, atomic publication, withdrawal, and download preferences controlled by each desktop user.
+
+Start with [local website testing](website/README.md), [cPanel deployment without shell access](website/CPANEL.md), and [production signing and releases](RELEASING.md). `npm run test:website` runs an isolated MySQL/browser/Electron workflow; `npm run test:updates` verifies signed feeds and user-controlled download behavior. The production feed is disabled in builds without configured trusted public keys. Existing 0.1.0 installs require a manual bootstrap upgrade.
+
+Version 0.3.2 beta installers are regenerated under `out/installers/`; retain earlier released installers separately when available. Release bundles require the free release key; paid platform credentials are optional. Native clean-install/update verification is required before claiming each target was tested. See `AGENTS.md` for the version-and-installer completion rule.
 
 ## First launch and offline interface languages (0.3.0)
 
@@ -159,12 +166,12 @@ Fresh profiles must finish language, theme, update-download mode and automatic-c
 
 The single-select language control offers only complete bundled interface catalogs, with English first and Simplified/Traditional Chinese as separate choices. Arabic, Chinese, Dutch, French, German, Hausa, Hebrew, Hindi, Igbo, Indonesian, Italian, Japanese, Korean, Persian, Polish, Portuguese, Russian, Spanish, Swahili, Ukrainian and Yoruba work offline. Supported regional formatting is preserved until a language change; unsupported earlier choices migrate to English with a notice. The CLDR 48 inventory supplies locale identity and formatting. The build rejects missing text and accidental English placeholders. See `LANGUAGES.md` for scope, local translation maintenance and review limitations. Email content, addresses, HTML, source and code examples are never translated. HTML preview retains message-local styling inside an isolated frame while blocking scripts and remote resources.
 
-Each OS/package can be released independently. Current clients use `/api/v2/releases/latest` for their compatible target. Older keyless installations need one manual installation of 0.3.0; subsequent updates use the embedded public verification key.
+The website defaults to Dark, supports persisted Light/Dark appearance on all pages, and lets owners publish each OS/package independently. Current clients use `/api/v2/releases/latest` for their compatible target. Older keyless installations need one manual installation of 0.3.0; subsequent updates use the embedded public verification key.
 
 
 ## Usability retouch (0.3.1)
 
-Plain-text messages also render safely in HTML preview. Interface language uses a single dropdown with language names, English first, necessary script distinctions, and preserved existing regional preferences.
+Plain-text messages also render safely in HTML preview. Interface language uses a single dropdown with language names, English first, necessary script distinctions, and preserved existing regional preferences. Public and owner website themes are independent; website typography uses locally bundled IBM Plex Sans, and public navigation remains fixed while scrolling. Release control now supports confirmed deletion, safe per-bundle installer cleanup and retry, and retained published-version reservations. Hosting requires no storage link or PHP shell functions; see website/CPANEL.md before upgrading.
 
 ## Resumable verified updates (0.3.2)
 

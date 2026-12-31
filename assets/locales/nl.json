@@ -361,5 +361,7 @@
   "{saved} MB of {total} MB saved": "{saved} MB van {total} MB gered",
   "•": "•",
   "••••••••": "••••••••",
-  "⌘ K": "⌘ K"
+  "⌘ K": "⌘ K",
+  "No email content, account passwords, or installation identifier is ever sent.": "Er worden nooit e-mailinhoud, accountwachtwoorden of een installatie-id verzonden.",
+  "Paste into your project configuration.": "Plak in uw projectconfiguratie."
 }

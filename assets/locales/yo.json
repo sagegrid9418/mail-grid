@@ -361,5 +361,7 @@
   "{saved} MB of {total} MB saved": "{saved} MB ti {total} MB ti wa ni ibamu",
   "•": "•",
   "••••••••": "••••••••",
-  "⌘ K": "⌘ K"
+  "⌘ K": "⌘ K",
+  "No email content, account passwords, or installation identifier is ever sent.": "A kì í fi àkóónú í-méèlì, ọ̀rọ̀ aṣínà àkántì, tàbí ìdánimọ̀ ìfisori ránṣẹ́ láé.",
+  "Paste into your project configuration.": "Lẹ̀ ẹ́ sínú ìṣètò iṣẹ́ àkànṣe rẹ."
 }

@@ -11,7 +11,7 @@ const freePort = () => new Promise((resolve, reject) => {
 });
 (async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'mailgrid-accounts-'));
-  const address = 'developer@mailgrid.test';
+  const address = 'admin@flux-cargo.test';
   let app;
   const launch = async () => {
     const env = { ...process.env, MAILGRID_DATA_DIR: dir }; delete env.ELECTRON_RUN_AS_NODE;
@@ -49,12 +49,12 @@ const freePort = () => new Promise((resolve, reject) => {
     await page.getByRole('button', { name: 'Show password', exact: true }).click();
     assert((await preview().innerText()).includes('MAIL_PASSWORD=a'));
     await page.getByRole('button', { name: 'Change this account’s password', exact: true }).click();
-    await page.getByLabel('New password', { exact: true }).fill('fixture-password');
+    await page.getByLabel('New password', { exact: true }).fill('green');
     await page.getByRole('button', { name: 'Save password', exact: true }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Connection settings', exact: true }).click();
     await copy().click();
-    assert((await copied()).includes('MAIL_PASSWORD=fixture-password'));
-    await page.evaluate((address) => window.mailgrid.request('accounts.verifyPassword', { address, password: 'fixture-password' }), address);
+    assert((await copied()).includes('MAIL_PASSWORD=green'));
+    await page.evaluate((address) => window.mailgrid.request('accounts.verifyPassword', { address, password: 'green' }), address);
     assert(await page.evaluate(async (address) => {
       try { await window.mailgrid.request('accounts.verifyPassword', { address, password: 'a' }); return false; } catch { return true; }
     }, address));
@@ -67,10 +67,10 @@ const freePort = () => new Promise((resolve, reject) => {
     await page.getByLabel('Current account password', { exact: true }).fill('wrong');
     await page.getByRole('button', { name: 'Use this password', exact: true }).click();
     await page.getByRole('alert').filter({ hasText: /password does not match/ }).waitFor();
-    await page.getByLabel('Current account password', { exact: true }).fill('fixture-password');
+    await page.getByLabel('Current account password', { exact: true }).fill('green');
     await page.getByRole('button', { name: 'Use this password', exact: true }).click();
     await copy().click();
-    assert((await copied()).includes('MAIL_PASSWORD=fixture-password'));
+    assert((await copied()).includes('MAIL_PASSWORD=green'));
     await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
     await page.getByRole('button', { name: 'Accounts & passwords', exact: true }).click();
     page.once('dialog', (dialog) => dialog.accept());

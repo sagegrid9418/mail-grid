@@ -8,7 +8,7 @@ Paid certificates and notarization are optional. **Free Ed25519 verification is 
 
 ## Finish a desktop change
 
-1. Increment the app version once for the completed batch. Keep the root package and lockfile versions aligned.
+1. Increment the app version once for the completed batch. Keep root and website package/lock versions aligned.
 2. Build the current engine, main process and renderer. Run the tests relevant to the changed behavior.
 3. Regenerate the universal macOS DMG, Windows x64 NSIS EXE and Linux AMD64 DEB (AppImage may be released independently when built). Preserve previous installers separately.
 4. Verify payload versions, compiled files, embedded public keys, executable architectures, permissions and checksums. Never rename an old installer to make it look new.
@@ -38,9 +38,9 @@ Optional: `--title "A short release title"`. The output ZIP under `out/releases/
 
 The assembly verification records file/hash checks, not invented native test results. Do not upload an arbitrary ZIP of installers. Do not include `.env`, account/mail data, private signing keys or owner credentials.
 
-## Publish through the separately maintained release service
+## Upload, review and publish
 
-1. Open the authorized release dashboard. Its web application is maintained separately from this desktop repository.
+1. Open the configured owner entry (default `/model/super`). Owner 2FA remains optional; no password length/complexity rules are imposed.
 2. Select one generated OS release ZIP. Uploading is resumable; use the same file to resume. Do not refresh into a second conflicting validation run.
 3. Review target, version, notes and file hashes. Publish that draft when ready.
 4. Publish another OS later, including at the same version. Each target/version is immutable. Changed files need a newer version for that target.
@@ -58,7 +58,7 @@ The assembly verification records file/hash checks, not invented native test res
 
 ## User update experience
 
-On first launch, new profiles must select language, theme, download mode and automatic-check preference before mail capture or system registrations begin. Existing profiles retain their preferences. English and Manual downloads are defaults; app appearance initially follows the system.
+On first launch, new profiles must select language, theme, download mode and automatic-check preference before mail capture or system registrations begin. Existing profiles retain their preferences. English and Manual downloads are defaults; app appearance initially follows the system. Website appearance defaults to Dark independently.
 
 Update availability appears in the app with notes and download/install actions. Users control download preferences. Updating briefly disconnects local mail clients; acknowledged mail and accounts persist. Later, Close and ordinary quit do not install updates. The Mac helper keeps a previous-app backup until startup succeeds; do not remove a pending recovery backup manually without checking its journal.
 

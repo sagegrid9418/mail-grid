@@ -16,11 +16,11 @@ npm run build:ui
 
 The key command creates `.release-private/release-key.pem` with restrictive filesystem permissions. It adds only the public key to `assets/update-trust.json`. Repeated runs reuse the key. Do not generate a new key for every release.
 
-**Back up `.release-private/` securely outside this working directory.** Losing the private key prevents signing updates for existing installations; losing every trusted key requires a manual bootstrap installation. Never upload the private key to a server, an admin form, source control, an installer, a public download or a deployment ZIP. Never paste it into chat.
+**Back up `.release-private/` securely outside this working directory.** Losing the private key prevents signing updates for existing installations; losing every trusted key requires a manual bootstrap installation. Never upload the private key to cPanel, an admin form, source control, an installer, a public download or a deployment ZIP. Never paste it into chat.
 
 Installers embed the public trust file. The detached Mac helper also embeds those public keys at compile time. After changing trusted keys, rebuild every affected installer.
 
-The separately maintained release service must trust the same public verification keys. Preserve old public keys while existing installations and releases still depend on them. The server never needs private signing keys.
+The private cPanel deployment ZIP includes the **public** trust file in `storage/app/private/update-trust.json`. When upgrading a live website while preserving its private storage, copy the current public trust file to that location. Keep previous trusted public keys while older installations/releases still need them. Website setup and release uploads do not require private signing keys on the server.
 
 ## Prepare an individual OS release
 

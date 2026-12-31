@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Mail Grid",
+  "version": "0.4.4",
+  "identifier": "dev.mailgrid.app",
+  "build": {
+    "frontendDist": "../dist-ui",
+    "devUrl": "http://127.0.0.1:5173"
+  },
+  "app": {
+    "macOSPrivateApi": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Mail Grid",
+        "width": 1320,
+        "height": 830,
+        "minWidth": 980,
+        "minHeight": 620,
+        "visible": false,
+        "resizable": true,
+        "titleBarStyle": "Visible",
+        "hiddenTitle": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["dmg", "nsis", "deb", "appimage"],
+    "icon": [
+      "../assets/icon.png",
+      "../assets/icon.icns",
+      "../assets/icon.ico"
+    ],
+    "resources": [
+      "../assets/locales/**/*",
+      "../assets/update-trust.json",
+      "../assets/tray.png"
+    ],
+    "category": "DeveloperTool",
+    "shortDescription": "A local email workspace for developers",
+    "macOS": {
+      "minimumSystemVersion": "13.0"
+    }
+  }
+}

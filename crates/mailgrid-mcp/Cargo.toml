@@ -1,0 +1,30 @@
+[package]
+name = "mailgrid-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "mailgrid-mcp"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+chrono.workspace = true
+dirs.workspace = true
+hex.workspace = true
+mailgrid-core.workspace = true
+mailgrid-ipc.workspace = true
+mailgrid-protocols.workspace = true
+rand.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

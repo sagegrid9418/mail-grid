@@ -1,4 +1,4 @@
-# This repository publishes the desktop application only.
+# Website & private notes (never committed to public app repo).
 /website/
 /marketing/
 /tests/website*
@@ -13,6 +13,7 @@ vendor/
 /engine/bin/
 /out/
 /target/
+/src-tauri/target/
 /build/
 /coverage/
 *.tsbuildinfo

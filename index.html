@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://127.0.0.1:5173 ws://127.0.0.1:5173; object-src 'none'; base-uri 'none'; frame-src 'self' blob:;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' tauri: https://tauri.localhost; script-src 'self' 'unsafe-inline' tauri: https://tauri.localhost; style-src 'self' 'unsafe-inline' tauri: https://tauri.localhost; img-src 'self' data: blob: mailgrid-asset: http://mailgrid-asset.localhost https://mailgrid-asset.localhost tauri: https://tauri.localhost; font-src 'self' data: tauri: https://tauri.localhost; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost tauri: https://tauri.localhost http://127.0.0.1:5173 ws://127.0.0.1:5173; object-src 'none'; base-uri 'self'; frame-src 'self' blob: data:;" />
     <title>Mail Grid</title>
   </head>
   <body>

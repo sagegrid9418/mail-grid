@@ -1,98 +1,98 @@
 {
   "cldrVersion": "48.0.0",
-  "messages": 363,
+  "messages": 360,
   "catalogs": {
     "en": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "ar": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "de": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "es": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "fa": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "fr": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "ha": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "he": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "hi": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "id": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "ig": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "it": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "ja": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "ko": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "nl": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "pl": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "pt": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "ru": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "sw": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "uk": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "yo": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "zh": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     },
     "zh-Hant": {
-      "translated": 363,
-      "total": 363
+      "translated": 360,
+      "total": 360
     }
   }
 }

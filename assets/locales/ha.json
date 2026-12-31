@@ -361,5 +361,7 @@
   "{saved} MB of {total} MB saved": "{saved} MB daga {total} MB sauri",
   "•": "•",
   "••••••••": "••••••••",
-  "⌘ K": "⌘ K"
+  "⌘ K": "⌘ K",
+  "No email content, account passwords, or installation identifier is ever sent.": "Ba a taɓa aika abun cikin imel, kalmomin sirrin asusu, ko lambar shigarwa ba.",
+  "Paste into your project configuration.": "Manna a cikin saitin aikin ka."
 }

@@ -361,5 +361,7 @@
   "{saved} MB of {total} MB saved": "{saved} MB의 {total} MB 구출",
   "•": "•",
   "••••••••": "••••••••",
-  "⌘ K": "⌘ K"
+  "⌘ K": "⌘ K",
+  "No email content, account passwords, or installation identifier is ever sent.": "이메일 내용, 계정 비밀번호 또는 설치 식별자는 절대 전송되지 않습니다.",
+  "Paste into your project configuration.": "프로젝트 구성에 붙여넣으세요."
 }

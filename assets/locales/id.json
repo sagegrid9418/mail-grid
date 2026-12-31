@@ -361,5 +361,7 @@
   "{saved} MB of {total} MB saved": "{saved} MB dari {total} MB diselamatkan",
   "•": "•",
   "••••••••": "••••••••",
-  "⌘ K": "⌘ K"
+  "⌘ K": "⌘ K",
+  "No email content, account passwords, or installation identifier is ever sent.": "Konten email, kata sandi akun, atau pengenal instalasi tidak pernah dikirim.",
+  "Paste into your project configuration.": "Tempelkan ke konfigurasi proyek Anda."
 }

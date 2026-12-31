@@ -66,12 +66,8 @@ async function packageTarget(platform, temp) {
 }
 async function makeMac() {
   if(process.platform!=='darwin')throw Error('Generate the universal DMG on macOS.');
-  const space=await fs.statfs(root),required=5*1024**3;
-  if(Number(space.bavail)*Number(space.bsize)<required)throw Error('Universal Mac packaging requires at least 5 GiB free. Free build space and rerun npm run installers -- macos. Existing installers are preserved.');
-  await run(process.execPath,[path.join(root,'node_modules/electron-builder/cli.js'),'--config','electron-builder.cjs','--mac','dmg','--universal','--publish','never']);
-  const folder=path.join(root,'out/releases',pkg.version),name=(await fs.readdir(folder)).find(name=>name.endsWith('.dmg'));
-  if(!name)throw Error('The universal Mac build did not produce a DMG.');
-  const file=path.join(output,`Mail-Grid-${pkg.version}-macOS-Universal.dmg`);await fs.copyFile(path.join(folder,name),file);return file;
+  await run(process.execPath,[path.join(root,'scripts/package-macos-rust.mjs')]);
+  return path.join(output,`Mail-Grid-${pkg.version}-macOS-Universal.dmg`);
 }
 async function makeWindows(temp) {
   const compiler = process.env.MAILGRID_MAKENSIS;

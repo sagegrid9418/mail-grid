@@ -1,4 +1,4 @@
-name: Verify desktop source
+name: Verify and package beta
 
 on:
   push:
@@ -38,6 +38,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: Install Linux package tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm
       - run: npm ci
       - run: npm run typecheck
       - run: npm run test:engine
@@ -56,3 +59,9 @@ jobs:
         env:
           MAILGRID_ARCH: ${{ matrix.arch }}
         run: npm run build
+      - name: Package beta
+        run: npx electron-forge make --arch=${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mail-grid-${{ runner.os }}-${{ matrix.arch }}
+          path: out/make/**

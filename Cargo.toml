@@ -1,0 +1,66 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/mailgrid-core",
+    "crates/mailgrid-protocols",
+    "crates/mailgrid-ipc",
+    "crates/mailgrid-mcp",
+    "crates/mailgrid-updater",
+    "crates/mailgrid-engine",
+    "src-tauri",
+]
+
+[workspace.package]
+version = "0.4.4"
+edition = "2021"
+license = "UNLICENSED"
+
+[workspace.dependencies]
+anyhow = "1"
+axum = "0.7"
+base64 = "0.22"
+bcrypt = "0.16"
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "5"
+ed25519-dalek = { version = "2", features = ["pkcs8", "pem"] }
+futures-util = "0.3"
+hex = "0.4"
+libc = "0.2"
+mail-parser = "0.9"
+rand = "0.8"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+
+mailgrid-core = { path = "crates/mailgrid-core" }
+mailgrid-protocols = { path = "crates/mailgrid-protocols" }
+mailgrid-ipc = { path = "crates/mailgrid-ipc" }
+mailgrid-mcp = { path = "crates/mailgrid-mcp" }
+mailgrid-updater = { path = "crates/mailgrid-updater" }
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.dev.package.bcrypt]
+opt-level = 3
+
+[profile.dev.package.blowfish]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.release]
+opt-level = "s"
+strip = true
+debug = 0

@@ -22,13 +22,13 @@ function load() {
 (async () => {
   try {
     let vault = load();
-    await vault.rememberCredential(' ADMIN@example.test ', 'fixture-password');
-    assert.equal((await vault.getCredential('admin@example.test')).password, 'fixture-password');
+    await vault.rememberCredential(' ADMIN@example.test ', 'green');
+    assert.equal((await vault.getCredential('admin@example.test')).password, 'green');
     const stored = fs.readFileSync(path.join(dir, 'credentials.json'), 'utf8');
-    assert(!stored.includes('fixture-password'));
+    assert(!stored.includes('green'));
     if (process.platform !== 'win32') assert.equal(fs.statSync(path.join(dir, 'credentials.json')).mode & 0o777, 0o600);
     vault = load();
-    assert.deepEqual(await vault.getCredential('admin@example.test'), { address: 'admin@example.test', password: 'fixture-password', persistent: true });
+    assert.deepEqual(await vault.getCredential('admin@example.test'), { address: 'admin@example.test', password: 'green', persistent: true });
     await vault.rememberCredential('admin@example.test', 'new-password');
     vault = load();
     assert.equal((await vault.getCredential('admin@example.test')).password, 'new-password');

@@ -361,5 +361,7 @@
   "{saved} MB of {total} MB saved": "{saved} MB のうち {total} MB 保存",
   "•": "•",
   "••••••••": "••••••••",
-  "⌘ K": "⌘ K"
+  "⌘ K": "⌘ K",
+  "No email content, account passwords, or installation identifier is ever sent.": "メール内容、アカウントのパスワード、インストール識別子が送信されることはありません。",
+  "Paste into your project configuration.": "プロジェクトの設定に貼り付けてください。"
 }

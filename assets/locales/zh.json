@@ -361,5 +361,7 @@
   "{saved} MB of {total} MB saved": "{saved} MB 的 {total} MB 保存",
   "•": "•",
   "••••••••": "••••••••",
-  "⌘ K": "⌘ K"
+  "⌘ K": "⌘ K",
+  "No email content, account passwords, or installation identifier is ever sent.": "绝不会发送任何邮件内容、账户密码或安装标识符。",
+  "Paste into your project configuration.": "粘贴到您的项目配置中。"
 }

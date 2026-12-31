@@ -1,7 +1,7 @@
 {
   "name": "mail-grid",
   "productName": "Mail Grid",
-  "version": "0.3.2",
+  "version": "0.4.4",
   "private": true,
   "author": {
     "name": "Mail Grid contributors"
@@ -20,7 +20,10 @@
     "make": "npm run build && electron-builder --config electron-builder.cjs --publish never",
     "installers": "node scripts/package-installers.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.electron.json",
-    "test:engine": "cd engine && go test ./...",
+    "test:engine": "cargo test --workspace --exclude mailgrid-desktop",
+    "test:rust": "cargo test --workspace",
+    "tauri:build": "cargo build --manifest-path src-tauri/Cargo.toml --release",
+    "release:sign-github": "node scripts/sign-github-release.mjs",
     "test:integration": "python3 tests/integration.py",
     "test:desktop": "node tests/desktop.cjs",
     "test:accounts": "node tests/accounts.cjs",
@@ -33,6 +36,13 @@
     "test:updates": "node tests/updates.cjs",
     "release:build": "npm run build:main && npm run build:ui && electron-builder --config electron-builder.cjs",
     "release:bundle": "node scripts/release-bundle.mjs",
+    "website:capture": "node ../website/scripts/capture-product.cjs",
+    "website:dev": "npm --prefix ../website run dev",
+    "website:build": "npm --prefix ../website run build",
+    "test:website": "node tests/website.cjs",
+    "test:website-feedback": "node tests/website-feedback.cjs",
+    "website:init": "node ../website/scripts/local-init.mjs",
+    "website:package": "node ../website/scripts/package-cpanel.mjs",
     "release:key": "node scripts/release-key.mjs",
     "release:prepare": "node scripts/prepare-release.mjs",
     "locales:build": "node scripts/build-locales.mjs"

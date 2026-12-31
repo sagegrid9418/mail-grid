@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-const root=path.resolve(import.meta.dirname,'..');
-const directory=path.join(root,'.release-private'), privateFile=path.join(directory,'release-key.pem'), trustFile=path.join(root,'assets/update-trust.json');
+const root=path.resolve(import.meta.dirname,'..'), repoRoot=path.resolve(root,'..');
+const directory=path.join(repoRoot,'.release-private'), privateFile=path.join(directory,'release-key.pem'), trustFile=path.join(root,'assets/update-trust.json');
 fs.mkdirSync(directory,{recursive:true,mode:0o700});
 if(!fs.existsSync(privateFile)){
  const {privateKey}=crypto.generateKeyPairSync('ed25519');

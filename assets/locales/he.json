@@ -361,5 +361,7 @@
   "{saved} MB of {total} MB saved": "{saved} MB מתוך {total} MB שוחררו",
   "•": "•",
   "••••••••": "••••••••",
-  "⌘ K": "⌘ K"
+  "⌘ K": "⌘ K",
+  "No email content, account passwords, or installation identifier is ever sent.": "תוכן דוא״ל, סיסמאות חשבון או מזהה התקנה אינם נשלחים לעולם.",
+  "Paste into your project configuration.": "הדבק בהגדרות הפרויקט שלך."
 }

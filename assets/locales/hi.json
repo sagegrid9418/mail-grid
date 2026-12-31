@@ -361,5 +361,7 @@
   "{saved} MB of {total} MB saved": "{saved} MB में से {total} MB बचाए गए",
   "•": "•",
   "••••••••": "••••••••",
-  "⌘ K": "⌘ K"
+  "⌘ K": "⌘ K",
+  "No email content, account passwords, or installation identifier is ever sent.": "कोई भी ईमेल सामग्री, खाता पासवर्ड या इंस्टॉलेशन पहचानकर्ता कभी नहीं भेजा जाता है।",
+  "Paste into your project configuration.": "अपनी प्रोजेक्ट कॉन्फ़िगरेशन में पेस्ट करें।"
 }

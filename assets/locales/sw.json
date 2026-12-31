@@ -361,5 +361,7 @@
   "{saved} MB of {total} MB saved": "{saved} MB ya {total} MB kuokoa",
   "•": "•",
   "••••••••": "••••••••",
-  "⌘ K": "⌘ K"
+  "⌘ K": "⌘ K",
+  "No email content, account passwords, or installation identifier is ever sent.": "Hakuna maudhui ya barua pepe, manenosiri ya akaunti, au kitambulisho cha usakinishaji kinachowahi kutumwa.",
+  "Paste into your project configuration.": "Bandika kwenye usanidi wa mradi wako."
 }

@@ -72,7 +72,7 @@ def main():
             message.set_content("Plain text version")
             message.add_alternative("<h1>HTML version</h1>", subtype="html")
             message.add_attachment(b"hello attachment", maintype="application", subtype="octet-stream", filename="sample.bin")
-            with smtplib.SMTP("127.0.0.1", ports["smtp"], local_hostname="localhost", timeout=10) as smtp:
+            with smtplib.SMTP("127.0.0.1", ports["smtp"], timeout=10) as smtp:
                 smtp.send_message(message, to_addrs=["alice@mailgrid.test", "nobody@example.test"])
 
             alice = engine.call("messages.list", {"account": "alice@mailgrid.test"})
@@ -84,7 +84,7 @@ def main():
             assert detail["attachments"][0]["name"] == "sample.bin"
             unknown = engine.call("messages.get", {"account": "catchall", "uid": catchall[0]["uid"]})
             assert "nobody@example.test" in unknown["deliveredTo"]
-            with smtplib.SMTP("127.0.0.1", ports["smtp"], local_hostname="localhost", timeout=10) as smtp:
+            with smtplib.SMTP("127.0.0.1", ports["smtp"], timeout=10) as smtp:
                 smtp.ehlo()
                 assert smtp.mail("app@example.test", options=["SIZE=999999999"])[0] == 552
                 smtp.rset()
@@ -113,7 +113,7 @@ def main():
             engine.call("compose.send", {"from": "alice@mailgrid.test", "to": ["bob@mailgrid.test"], "subject": "Local hello", "text": "hello Bob"})
             sent = engine.call("messages.list", {"account": "alice@mailgrid.test", "folder": "Sent"})
             assert len(sent) == 1, sent
-            with smtplib.SMTP("127.0.0.1", ports["smtp"], local_hostname="localhost", timeout=10) as smtp:
+            with smtplib.SMTP("127.0.0.1", ports["smtp"], timeout=10) as smtp:
                 try:
                     smtp.login("alice@mailgrid.test", "incorrect-password")
                     raise AssertionError("incorrect SMTP password accepted")
@@ -136,26 +136,26 @@ def main():
             finally:
                 pop.quit()
             assert engine.call("messages.list", {"account": "bob@mailgrid.test"}) == []
-            engine.call("accounts.updatePassword", {"address": "alice@mailgrid.test", "password": "fixture-password"})
-            engine.call("accounts.verifyPassword", {"address": "alice@mailgrid.test", "password": "fixture-password"})
-            with smtplib.SMTP("127.0.0.1", ports["smtp"], local_hostname="localhost", timeout=10) as smtp:
+            engine.call("accounts.updatePassword", {"address": "alice@mailgrid.test", "password": "green"})
+            engine.call("accounts.verifyPassword", {"address": "alice@mailgrid.test", "password": "green"})
+            with smtplib.SMTP("127.0.0.1", ports["smtp"], timeout=10) as smtp:
                 try:
                     smtp.login("alice@mailgrid.test", "correct-horse-123")
                     raise AssertionError("old password still accepted")
                 except smtplib.SMTPAuthenticationError:
                     pass
-                smtp.login("alice@mailgrid.test", "fixture-password")
+                smtp.login("alice@mailgrid.test", "green")
             with imaplib.IMAP4("127.0.0.1", ports["imap"], timeout=10) as imap:
-                imap.login("alice@mailgrid.test", "fixture-password")
+                imap.login("alice@mailgrid.test", "green")
             pop = poplib.POP3("127.0.0.1", ports["pop3"], timeout=10)
             try:
                 pop.user("alice@mailgrid.test")
-                pop.pass_("fixture-password")
+                pop.pass_("green")
             finally:
                 pop.quit()
             spaced_password = " space #$ "
             engine.call("accounts.updatePassword", {"address": "alice@mailgrid.test", "password": spaced_password})
-            with smtplib.SMTP("127.0.0.1", ports["smtp"], local_hostname="localhost", timeout=10) as smtp:
+            with smtplib.SMTP("127.0.0.1", ports["smtp"], timeout=10) as smtp:
                 smtp.login("alice@mailgrid.test", spaced_password)
             with imaplib.IMAP4("127.0.0.1", ports["imap"], timeout=10) as imap:
                 imap.login("alice@mailgrid.test", spaced_password)
@@ -165,12 +165,12 @@ def main():
                 pop.pass_(spaced_password)
             finally:
                 pop.quit()
-            engine.call("accounts.updatePassword", {"address": "alice@mailgrid.test", "password": "fixture-password"})
+            engine.call("accounts.updatePassword", {"address": "alice@mailgrid.test", "password": "green"})
             engine.process.kill()
             engine.process.wait(timeout=5)
 
             engine = Engine(temp)
-            engine.call("accounts.verifyPassword", {"address": "alice@mailgrid.test", "password": "fixture-password"})
+            engine.call("accounts.verifyPassword", {"address": "alice@mailgrid.test", "password": "green"})
             assert len(engine.call("messages.list", {"account": "alice@mailgrid.test", "folder": "Archive"})) == 1
             assert len(engine.call("messages.list", {"account": "catchall"})) == 1
             print("PASS: SMTP/auth, limits/malformed mail, catch-all, MIME, IMAP moves, Sent, POP3 reset/deletion, password changes across protocols, crash persistence")
