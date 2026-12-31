@@ -2449,7 +2449,7 @@ dependencies = [
 
 [[package]]
 name = "mailgrid-core"
-version = "0.4.4"
+version = "0.4.5"
 dependencies = [
  "base64 0.22.1",
  "bcrypt",
@@ -2469,7 +2469,7 @@ dependencies = [
 
 [[package]]
 name = "mailgrid-desktop"
-version = "0.4.4"
+version = "0.4.5"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2501,7 +2501,7 @@ dependencies = [
 
 [[package]]
 name = "mailgrid-engine"
-version = "0.4.4"
+version = "0.4.5"
 dependencies = [
  "anyhow",
  "dirs 5.0.1",
@@ -2515,7 +2515,7 @@ dependencies = [
 
 [[package]]
 name = "mailgrid-ipc"
-version = "0.4.4"
+version = "0.4.5"
 dependencies = [
  "anyhow",
  "mailgrid-core",
@@ -2527,7 +2527,7 @@ dependencies = [
 
 [[package]]
 name = "mailgrid-mcp"
-version = "0.4.4"
+version = "0.4.5"
 dependencies = [
  "anyhow",
  "axum",
@@ -2550,7 +2550,7 @@ dependencies = [
 
 [[package]]
 name = "mailgrid-protocols"
-version = "0.4.4"
+version = "0.4.5"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2567,7 +2567,7 @@ dependencies = [
 
 [[package]]
 name = "mailgrid-updater"
-version = "0.4.4"
+version = "0.4.5"
 dependencies = [
  "anyhow",
  "axum",

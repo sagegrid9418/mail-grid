@@ -1,29 +1,30 @@
 # Mail Grid
 
-A desktop email workspace for local development. Create named test accounts, capture mail addressed to anyone, compose local messages, and inspect HTML, text, headers, raw MIME, and attachments. SMTP, IMAP, and POP3 share the same persistent mailbox store.
+**Current version:** `0.4.5` · **Platforms:** macOS (Universal — Apple Silicon & Intel), Windows (64-bit), Linux (DEB & AppImage)
 
-Mail Grid binds to `127.0.0.1`. It has no internet delivery route, cloud account, or public HTTP API.
+Mail Grid is a fast, local-first desktop email workspace for developers built with **Rust**, **Tauri v2**, and **SQLite**. Capture every outgoing email from your apps locally over **SMTP**, browse and test clients over **IMAP** and **POP3**, inspect rendered HTML with a built-in **Browser DevTools Inspector**, render local development assets safely, and connect AI coding agents through the native **Model Context Protocol (MCP)** server.
 
-## Run from source
+Mail Grid binds strictly to `127.0.0.1`. It has no external delivery route, no cloud inbox, and no account signup.
 
-Requires Node.js 22.12 or newer, Go 1.27, and the build tools for your operating system. Python 3 is used by the protocol integration test.
+---
 
-```sh
-npm ci
-npm run build:engine
-npm run dev
-```
+## Highlights in 0.4.x
 
-To run the built UI without the development server:
+- **Native Rust + Tauri v2 Architecture**: Lightweight native desktop shell backed by an embedded multi-crate Rust engine (`mailgrid-core`, `mailgrid-protocols`, `mailgrid-mcp`, `mailgrid-ipc`, `mailgrid-updater`) with persistent SQLite storage.
+- **Built-in MCP Server for AI Agents**: Connect Claude Code, Cursor, Windsurf, Codex, or any MCP-compatible tool over **Stdio** (`mailgrid-mcp`) or optional token-protected **loopback HTTP**. Exposes 15 native tools (`list_messages`, `search_messages`, `get_message`, `extract_links`, `send_email`, `list_accounts`, `create_account`, and more) with configurable read-only or read-write permission scope.
+- **Browser DevTools Inspect Element**: Right-click anywhere inside an email preview and choose **Inspect Element** to open an interactive DOM tree, live element highlight, attributes, and computed CSS styles — alongside HTML, plain text, full headers, raw MIME source, and attachments.
+- **Safe Localhost Asset & `cid:` Rendering**: Emails referencing images on your local dev server (such as `http://localhost:8000/assets/logo.png` or `127.0.0.1`) and inline `cid:` attachments render reliably in preview while remote tracking pixels and scripts stay blocked.
+- **Modern & Liquid Glass Themes**: Choose between refined **Modern** and translucent **Liquid Glass** themes, toggle **Light / Dark** directly from the header with smooth motion transitions, and pick from **6 accent colors** applied consistently across selects, controls, and notifications.
+- **10 Copy-Ready Framework Configurations**: Copy ready-to-paste SMTP configuration for your selected account in one click with visual confirmation:
+  - Laravel (`.env`), Node (Nodemailer), **PHPMailer**, Python (Django), Ruby on Rails, PHP (Symfony), Go (`net/smtp`), Rust (`lettre`), Spring Boot, and SMTP URL.
+- **Bulk Actions & Permanent Deletion**: Instant search across sender, recipient, and subject; bulk select matching messages to mark read/unread, move to Trash, restore, or **permanently delete**.
+- **23 Offline Interface Languages**: Complete bundled catalogs (including RTL layout support for Arabic, Hebrew, and Persian) that work 100% offline. Email contents and raw diagnostics remain untranslated.
+- **Native OS Integration**: System notifications, unread Dock/taskbar badges, optional launch at system login, and background tray capture when the window is closed.
+- **Verified, User-Controlled Updates**: Manual download by default (or optional Automatic download in Settings). Every update verifies Ed25519 signatures and dual SHA-256 / SHA-512 checksums, supports pause/resume across restarts, and never installs without your explicit approval.
 
-```sh
-npm run build
-npm start
-```
+---
 
-If the Electron runtime has not been downloaded, run `npx install-electron`. Electron 45 installs its runtime through this command. Mail Grid also runs it in `postinstall`.
-
-## Connect a development app
+## Default Connection Settings
 
 | Setting | Default |
 | --- | --- |
@@ -31,148 +32,125 @@ If the Electron runtime has not been downloaded, run `npx install-electron`. Ele
 | SMTP port | `1025` |
 | IMAP port | `1143` |
 | POP3 port | `1110` |
-| Encryption | None; loopback only |
+| Encryption | None (loopback only) |
 | SMTP authentication | Optional |
-| IMAP / POP3 authentication | A named account and its password |
+| IMAP / POP3 authentication | Named local account & password |
 
-Create an account such as `alice@mailgrid.test` in the sidebar. Messages to that address land in its Inbox. Unknown recipients, including addresses at real domains, land in Catch-all. The original SMTP recipients are retained in `X-MailGrid-Recipients`.
+Any message addressed to a named local account lands in its **Inbox**. Unknown recipients — including real-looking domains — are safely captured in **Catch-all** with the original recipients preserved in `X-MailGrid-Recipients`.
 
-For example, a Laravel `.env` can use:
+### Quick Laravel `.env` Example
 
 ```dotenv
 MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
 MAIL_HOST=127.0.0.1
 MAIL_PORT=1025
-MAIL_USERNAME=null
-MAIL_PASSWORD=null
-MAIL_ENCRYPTION=null
-MAIL_FROM_ADDRESS=app@mailgrid.test
+MAIL_USERNAME=maya@mailgrid.test
+MAIL_PASSWORD=your-local-password
+MAIL_FROM_ADDRESS=maya@mailgrid.test
+MAIL_FROM_NAME="${APP_NAME}"
 ```
 
-Authenticated SMTP and the built-in composer also store a Sent copy. Compose accepts any test recipient, and all delivery remains local. Messages have a 25 MB size limit and SMTP transactions accept at most 100 recipients.
+### Quick PHPMailer Example
 
-## Thunderbird setup
+```php
+use PHPMailer\PHPMailer\PHPMailer;
 
-1. Create a local account and save its generated password. Use Settings to reset a password if needed.
-2. In Thunderbird, add an existing mail account and choose **Configure manually**.
-3. Use the created email address as the incoming and outgoing username. Set incoming host to `127.0.0.1`, IMAP port `1143` or POP3 port `1110`, connection security **None**, and authentication **Normal password**.
-4. Set SMTP host to `127.0.0.1`, port `1025`, connection security **None**, and authentication **Normal password**. A local test password is used only for Mail Grid.
-5. If Thunderbird saves sent messages itself, configure its Sent mapping or disable its extra Sent copy to avoid duplicates with Mail Grid's authenticated-submission copy.
+$mail = new PHPMailer(true);
+$mail->isSMTP();
+$mail->Host = '127.0.0.1';
+$mail->Port = 1025;
+$mail->SMTPAuth = true;
+$mail->SMTPAutoTLS = false;
+$mail->Username = 'maya@mailgrid.test';
+$mail->Password = 'your-local-password';
+$mail->setFrom('maya@mailgrid.test', 'Your App');
+```
 
-Ports are editable in Settings. Saving a port change offers **Restart now**, **Later**, or **Close**. Until restart, Connection settings shows the ports still running. A sidebar reminder lets you restart later. Settings remain accessible if a port is already occupied, so you can resolve the conflict. The window closes to the tray; choose Quit in the tray menu to stop capture. Login startup is enabled by default in installed builds and can be disabled in Settings.
+All 10 framework snippets can be copied directly inside the app's **Connection settings** dialog with your active account credentials prefilled.
 
-## Storage and privacy
+---
 
-Mail and settings live in Electron's per-user application data directory. Raw MIME blobs and SQLite indexes are retained across restarts. Automatic retention is off by default; set a number of days in Settings to enable deletion. Account authentication uses bcrypt hashes (new hashes use SHA-256 prehashing so there is no password length limit). For copyable connection settings, the desktop app also saves an encrypted password using the system credential store when available. It keeps only a session copy if secure storage is unavailable; it never writes a plaintext password fallback. Existing accounts need their current password entered once in Connection settings, or a new password chosen.
+## Connecting AI Agents via MCP
 
-Email HTML is sanitized and rendered in a sandboxed frame without script privileges or desktop bridge access. Remote content, scripts, unsafe URL schemes, and forms are removed. HTTP/HTTPS links in HTML and plain text open in the system browser only after a click. The frame allows popup requests solely to hand clicked links to Electron; Electron denies creating preview popup windows and opens only validated HTTP/HTTPS URLs externally. The preview currently omits inline/CID images as well. Attachments are downloaded explicitly by the user.
+Mail Grid includes a native Model Context Protocol server binary (`mailgrid-mcp`) and an optional local HTTP MCP endpoint configurable under **Settings → MCP**.
 
-## Verification
+```json
+{
+  "mcpServers": {
+    "mail-grid": {
+      "command": "mailgrid-mcp",
+      "transport": "stdio"
+    }
+  }
+}
+```
+
+Use MCP so coding agents can trigger local test sends, read captured OTP/magic-link emails, inspect HTML/links, and verify email flows automatically without leaving your machine.
+
+---
+
+## Workspace Architecture
+
+```text
+├── Cargo.toml                 Rust workspace manifest
+├── crates/
+│   ├── mailgrid-core/         SQLite mailbox store, accounts, bcrypt auth, MIME parser
+│   ├── mailgrid-protocols/    Local SMTP, IMAP, and POP3 servers (127.0.0.1)
+│   ├── mailgrid-mcp/          Model Context Protocol server (Stdio + loopback HTTP)
+│   ├── mailgrid-ipc/          Typed bridge between UI and core engine
+│   ├── mailgrid-updater/      Resumable downloader, Ed25519 signature & SHA-256/512 verifier
+│   └── mailgrid-engine/       Standalone engine entry point
+├── src-tauri/                 Tauri v2 native desktop shell, tray, notifications, local asset proxy
+├── src/                       React + TypeScript desktop UI (Modern & Liquid Glass themes, DevTools inspector)
+├── assets/                    App icons, 23 offline locale catalogs, Ed25519 public trust file
+└── scripts/                   Locale builder, macOS universal packager, and release signing scripts
+```
+
+---
+
+## Building from Source
+
+Requires **Rust (stable)**, **Node.js 22+**, and platform native WebView/Tauri build dependencies.
 
 ```sh
+npm ci
+npm run locales:build
 npm run typecheck
-npm run build
-npm run test:engine
-npm run test:integration
-npm run test:desktop
+npm run build:ui
+cargo test --workspace
 ```
 
-The protocol test uses temporary data and high loopback ports. It exercises SMTP capture, catch-all routing, MIME and attachments, IMAP access, compose/Sent, POP3 deletion, and persistence. The desktop test uses a separate application data directory.
+### Packaging Installers
 
-## Beta packages
+- **macOS (Universal DMG — Apple Silicon + Intel):**
+  ```sh
+  node scripts/package-macos-rust.mjs
+  ```
+- **Windows (x64 NSIS EXE):**
+  ```sh
+  npx @tauri-apps/cli build --bundles nsis
+  ```
+- **Linux (x64 DEB & AppImage):**
+  ```sh
+  npx @tauri-apps/cli build --bundles deb,appimage
+  ```
 
-```sh
-npm run make
-```
+---
 
-Build on the target operating system. Outputs are written to `out/make`: Windows Setup EXE, macOS DMG/ZIP, and Linux DEB/RPM. Linux package creation needs the native `dpkg`/RPM tools. Go binaries are built without CGO. Set `MAILGRID_ARCH=x64` or `arm64` before building to select another supported architecture and pass the same architecture to Electron Forge.
+## Storage, Privacy & Security
 
-The CI workflow builds Windows x64, Linux x64, and both macOS architectures. These are beta artifacts; no release is published automatically.
+- All captured emails, attachments, accounts, and preferences stay strictly in your OS per-user application data directory.
+- Account passwords are stored with bcrypt hashes; copyable local connection secrets use the OS keychain when available.
+- HTML previews are sanitized and isolated from desktop privileges while permitting explicit localhost dev assets and inline `cid:` images.
+- Update checks never upload mailbox contents, local credentials, or usage telemetry. Only your chosen update setting (**Manual** by default, or **Automatic**) controls downloads, and installation always requires your explicit approval.
 
-## Public release gates
+---
 
-- Validate installation, login startup, tray behavior, and Thunderbird on clean Windows 11, macOS Intel/Apple Silicon, and Ubuntu 24.04 machines.
-- Sign Windows installers and sign/notarize macOS artifacts. Forge reads `WINDOWS_CERTIFICATE_FILE` / `WINDOWS_CERTIFICATE_PASSWORD` and `APPLE_SIGN_IDENTITY` / `APPLE_ID` / `APPLE_APP_SPECIFIC_PASSWORD` / `APPLE_TEAM_ID` from the build environment.
-- Add authenticated update delivery and verify upgrade/recovery behavior before offering a public stable release. Automatic updates are not enabled in this beta.
-- Gather beta feedback on setup, mailbox navigation, and message inspection. Keep Outlook/Apple Mail validation, richer compose tools, project grouping, and automated testing APIs on the next-release roadmap.
+## Release History Summary
 
-## Architecture
-
-`desktop/` owns the Electron lifecycle and validates the renderer's narrow IPC interface. It supervises a bundled Go child process over newline-delimited JSON on stdio. `engine/` owns account authentication, SMTP, IMAP, POP3, MIME parsing, and persistent storage. `src/` is the React mailbox interface.
-
-The mail engine uses go-smtp, go-imap, go-imap-sql, and SQLite. Exact dependency versions are committed in the lock files. The independent protocol listeners never perform DNS/MX routing or forward to an external SMTP service.
-
-## Accounts and application configuration
-
-- Open **Accounts & passwords** in the sidebar to add an account, choose a new password, or delete an account and its mail. Passwords have no length or complexity rules; leaving the password blank generates one.
-- Open **Connection settings** in the sidebar or the selected mailbox. Choose the account, view the host and SMTP/IMAP/POP3 ports, and show or copy its username and password.
-- Click **Copy Laravel .env** to copy all eight mail settings, including the actual password and the active SMTP port. Paste the block into the project's `.env` file and run `php artisan config:clear`.
-- After changing a password, copy the settings again and update any connected mail clients. Changing a password keeps the account's mail.
-- These settings use `127.0.0.1` and apply to applications on the same computer. Docker, WSL, VMs, and remote applications need additional network setup; Mail Grid still listens on loopback only.
-
-## Mail actions and notifications
-
-- Use the message checkboxes for multiple selection. The header checkbox or Ctrl/Cmd+A while focused in the message list selects **all messages matching the current search**, including messages beyond the first 500 displayed. Uncheck a row to select only the remaining visible messages. Escape clears selection.
-- Mark selected messages read/unread or move them to **Trash**. Every account and the catch-all inbox has its own Trash folder. Restore puts messages into Inbox. **Delete forever** is available in Trash and asks for confirmation. POP3 committed deletions also move messages to Trash; IMAP clients can move messages into Trash, while an explicit IMAP expunge still follows normal permanent-delete semantics.
-- Every copy button confirms **Copied to clipboard** in a visible toast above dialogs. Connection settings have individual **Copy** buttons for the host, SMTP, IMAP, POP3, username, and password, plus the complete Laravel configuration.
-- Right-click selected content to copy it. Right-click a link to copy its address or open it in the browser. Editable fields also offer cut/paste, undo/redo, and Select All scoped to the field. Application chrome cannot be selected as one block of text. Email content and configuration text remain selectable.
-- Settings → **Startup & notifications** controls login startup and incoming-mail pop-ups independently. Startup preferences are persisted and the UI reports system registration failures instead of claiming that startup is enabled. System permissions and signing requirements still apply.
-- A received message shows its sender and subject in the app. System notifications are requested even while the window is focused, with a small Mail Grid desktop pop-up if they fail or are unsupported. Click a notification to open the relevant inbox. macOS unsigned beta builds use the fallback when the system notification API rejects them.
-
-## Appearance, permissions, and restarts
-
-- Settings → **Appearance** offers Light, Dark, and Use system. Changes preview immediately; Save keeps the choice across launches, and Cancel restores the saved theme. System mode follows appearance changes while the app is running. Email HTML keeps any explicit colors supplied by its sender.
-- Settings includes buttons for system Notifications, Startup, and Privacy settings, and a **Test notification** action. If notification delivery fails, the incoming alert offers a settings shortcut; registration and notification problems also show a **Review system permissions** shortcut in the sidebar. Operating systems may silently suppress alerts, so these shortcuts are available even without a detected failure.
-- Windows and macOS open the corresponding system settings pages. GNOME and KDE launch their settings tools; available pages depend on the installed desktop environment. If a tool is unavailable, Mail Grid explains how to open settings manually.
-- Port changes are saved without interrupting capture until you approve a restart. Restarting disconnects active protocol sessions but retains stored mail. App restarts offer the same Now/Later/Close choices. Downloaded-update events use this prompt before installation; download behavior follows the user’s Manual/Automatic setting; installation requires Update now.
-- Run `npm run test:preferences` to verify selection scope, copy feedback, foreground notifications, theme persistence, permission shortcuts, and deferred restarts in an isolated desktop instance.
-
-## Unread badges and account navigation
-
-- The app icon shows the total unread received mail across named accounts and catch-all. Account headers and expanded inbox/custom folders show their own unread counts. Sent, Trash, and messages flagged for deletion are excluded. Badges clear at zero, refresh while the window is hidden, and are recalculated from stored mail after launch.
-- macOS uses the Dock badge, Windows uses a numeric taskbar overlay (99+ above 99), and Linux uses the desktop launcher badge where supported. OS notification/badge permissions and taskbar settings can affect visibility.
-- Click an account header to expand or collapse it. Accounts expand independently. Clicking an expanded folder opens that mailbox. Each account’s expansion state is saved immediately and restored after closing or restarting; changing the app theme preserves it.
-- `npm run test:sidebar` verifies account expansion, restart persistence, unread badge updates, hidden-window IMAP changes, and clearing counts after reading or moving mail to Trash.
-
-## Downloadable local installers
-
-The current beta installers are collected in `out/installers/`:
-
-- `Mail-Grid-0.3.2-macOS-Universal.dmg` — Universal macOS, native Intel and Apple Silicon.
-- `Mail-Grid-0.3.2-Windows-x64-Setup.exe` — Windows x64, per-user NSIS installer with Start menu shortcut and uninstaller.
-- `mail-grid_0.3.2_amd64.deb` — Ubuntu/Debian AMD64, install with `sudo apt install ./mail-grid_0.3.2_amd64.deb`.
-
-`INSTALL.txt` explains installation, and `SHA256SUMS` verifies the files. The Mac beta uses local/ad-hoc signatures; the Windows beta is unsigned. Paid platform certificates and notarization are optional. Free release signatures/checksums are required. Native clean-machine installation/update tests remain necessary before claiming platform verification. See [installer build instructions](packaging/README.md) for reproducible builds with `npm run installers`.
-
-## macOS system registration and local signing
-
-macOS notification registration depends on app identity, local code signatures, system permission and installation location. New universal builds use ad-hoc signing; an optional local development identity can also be used. `APPLE_SIGN_IDENTITY=... MAILGRID_DEVELOPMENT_SIGN=1 node scripts/sign-mac.mjs` signs a prepared app locally without exporting the private key. The signing script and Forge use minimal JIT entitlements and keep the same bundle identifier, `dev.mailgrid.app`.
-
-On its first installed launch with notifications enabled, Mail Grid makes a native notification request so macOS can list it in Notifications. Choose Allow in the system prompt. If permission was previously denied, use Settings → Open system notification settings. Enable / test notifications can retry delivery. macOS login startup uses the main app service, reports when approval is needed, and refreshes its status when you return to Mail Grid. Startup registration remains separate from notification permission.
-
-The sidebar footer stays fixed while the account list scrolls, even with many expanded accounts. Copy confirmations identify the field (for example, “Mail host copied to clipboard” or “SMTP port copied to clipboard”) without exposing the copied password.
-
-## Release website and desktop updates (0.3.0)
-
-The source now includes a signed release feed, desktop update details/indicator, manual or automatic downloads with explicit installation approval, and a single Laravel 12/Blade/MySQL website under `website/`. Production domain: `https://mail-dev.sagegrid.org`. The website supports PHP 8.2, a single owner with optional 2FA, resumable bundle uploads, draft review, atomic publication, withdrawal, and download preferences controlled by each desktop user.
-
-Start with [local website testing](website/README.md), [cPanel deployment without shell access](website/CPANEL.md), and [production signing and releases](RELEASING.md). `npm run test:website` runs an isolated MySQL/browser/Electron workflow; `npm run test:updates` verifies signed feeds and user-controlled download behavior. The production feed is disabled in builds without configured trusted public keys. Existing 0.1.0 installs require a manual bootstrap upgrade.
-
-Version 0.3.2 beta installers are regenerated under `out/installers/`; retain earlier released installers separately when available. Release bundles require the free release key; paid platform credentials are optional. Native clean-install/update verification is required before claiming each target was tested. See `AGENTS.md` for the version-and-installer completion rule.
-
-## First launch and offline interface languages (0.3.0)
-
-Fresh profiles must finish language, theme, update-download mode and automatic-check choices before capture, notifications, startup registration or update polling begin. Default choices are English, System appearance, Manual downloads and automatic checks enabled. Quitting preserves unfinished choices. Existing profiles migrate without resetting preferences or forcing setup.
-
-The single-select language control offers only complete bundled interface catalogs, with English first and Simplified/Traditional Chinese as separate choices. Arabic, Chinese, Dutch, French, German, Hausa, Hebrew, Hindi, Igbo, Indonesian, Italian, Japanese, Korean, Persian, Polish, Portuguese, Russian, Spanish, Swahili, Ukrainian and Yoruba work offline. Supported regional formatting is preserved until a language change; unsupported earlier choices migrate to English with a notice. The CLDR 48 inventory supplies locale identity and formatting. The build rejects missing text and accidental English placeholders. See `LANGUAGES.md` for scope, local translation maintenance and review limitations. Email content, addresses, HTML, source and code examples are never translated. HTML preview retains message-local styling inside an isolated frame while blocking scripts and remote resources.
-
-The website defaults to Dark, supports persisted Light/Dark appearance on all pages, and lets owners publish each OS/package independently. Current clients use `/api/v2/releases/latest` for their compatible target. Older keyless installations need one manual installation of 0.3.0; subsequent updates use the embedded public verification key.
-
-
-## Usability retouch (0.3.1)
-
-Plain-text messages also render safely in HTML preview. Interface language uses a single dropdown with language names, English first, necessary script distinctions, and preserved existing regional preferences. Public and owner website themes are independent; website typography uses locally bundled IBM Plex Sans, and public navigation remains fixed while scrolling. Release control now supports confirmed deletion, safe per-bundle installer cleanup and retry, and retained published-version reservations. Hosting requires no storage link or PHP shell functions; see website/CPANEL.md before upgrading.
-
-## Resumable verified updates (0.3.2)
-
-Requested downloads retain partial progress across network failures and app restarts, even in Manual mode. Pause persists; Cancel discards the transfer and suppresses automatic restarting of that artifact until requested again. Signed metadata is revalidated before resuming, and SHA-256/SHA-512 are checked before native installation. Later, closing the update panel and ordinary quitting never install anything. Update now remains explicit. The first upgrade from an older downloader cannot resume until 0.3.2 is installed.
+- **`0.4.5`**: Updated default release endpoint binding, synced repository documentation, and refreshed signed universal macOS, Windows, and Linux release packaging.
+- **`0.4.4`**: Added **PHPMailer** to the built-in 10-framework connection snippet selector and refreshed local packaging.
+- **`0.4.3`**: Fixed custom checkbox states, native OS notifications, login startup behavior, chrome text selection protection, and right-click Browser DevTools Inspect Element.
+- **`0.4.0 – 0.4.2`**: Full Rust + Tauri v2 rewrite, native 15-tool MCP server (Stdio & loopback HTTP), Modern & Liquid Glass themes with 6 accents and header Dark/Light toggle, localhost asset rendering, bulk permanent deletion, and verified resumable updates.
+- **`0.3.2`**: Resumable verified update transfers, 23 offline interface languages, and first-launch setup.

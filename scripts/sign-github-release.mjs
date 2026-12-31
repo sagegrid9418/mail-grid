@@ -11,7 +11,7 @@ if (!artifactsDir) {
 
 const appRoot = path.resolve(import.meta.dirname, '..');
 const repoRoot = path.resolve(appRoot, '..');
-const repo = process.env.GITHUB_REPOSITORY || process.env.MAILGRID_GITHUB_REPO || 'mailgrid/mail-grid';
+const repo = process.env.GITHUB_REPOSITORY || process.env.MAILGRID_GITHUB_REPO || 'sagegrid9418/mail-grid';
 const tag = process.env.RELEASE_TAG || `v${JSON.parse(await fs.readFile(path.join(appRoot, 'package.json'), 'utf8')).version}`;
 const version = tag.replace(/^v/, '');
 const privatePem =

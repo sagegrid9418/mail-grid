@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version (e.g. 0.4.4)'
+        description: 'Release version (e.g. 0.4.5)'
         required: true
 
 permissions:
@@ -32,13 +32,17 @@ jobs:
         env:
           MAILGRID_GITHUB_REPO: ${{ github.repository }}
         run: |
+          VERSION=$(node -p "require('./package.json').version")
           cargo build --release --target x86_64-apple-darwin --bin mailgrid-updater --bin mailgrid-mcp
           cargo build --release --target aarch64-apple-darwin --bin mailgrid-updater --bin mailgrid-mcp
-          npx tauri build --target universal-apple-darwin --bundles dmg
+          npx --yes @tauri-apps/cli@^2 build --target universal-apple-darwin --bundles dmg
+          mkdir -p release-out
+          DMG=$(find target/universal-apple-darwin/release/bundle/dmg -name '*.dmg' | head -n 1)
+          cp "$DMG" "release-out/Mail-Grid-${VERSION}-macOS-Universal.dmg"
       - uses: actions/upload-artifact@v4
         with:
           name: release-macos
-          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          path: release-out/*.dmg
 
   build-windows:
     runs-on: windows-latest
@@ -53,15 +57,20 @@ jobs:
       - run: npm run locales:build
       - run: npm run build:ui
       - name: Build Windows x64 NSIS installer
+        shell: pwsh
         env:
           MAILGRID_GITHUB_REPO: ${{ github.repository }}
         run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
           cargo build --release --bin mailgrid-mcp
-          npx tauri build --bundles nsis
+          npx --yes @tauri-apps/cli@^2 build --bundles nsis
+          New-Item -ItemType Directory -Force -Path release-out | Out-Null
+          $exe = Get-ChildItem -Path target/release/bundle/nsis -Filter "*.exe" | Select-Object -First 1
+          Copy-Item $exe.FullName "release-out/Mail-Grid-$version-Windows-x64-Setup.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: release-windows
-          path: src-tauri/target/release/bundle/nsis/*.exe
+          path: release-out/*.exe
 
   build-linux:
     runs-on: ubuntu-24.04
@@ -83,14 +92,20 @@ jobs:
         env:
           MAILGRID_GITHUB_REPO: ${{ github.repository }}
         run: |
+          VERSION=$(node -p "require('./package.json').version")
           cargo build --release --bin mailgrid-mcp
-          npx tauri build --bundles deb,appimage
+          npx --yes @tauri-apps/cli@^2 build --bundles deb,appimage
+          mkdir -p release-out
+          DEB=$(find target/release/bundle/deb -name '*.deb' | head -n 1)
+          APPIMG=$(find target/release/bundle/appimage -name '*.AppImage' | head -n 1)
+          if [ -n "$DEB" ]; then cp "$DEB" "release-out/mail-grid_${VERSION}_amd64.deb"; fi
+          if [ -n "$APPIMG" ]; then cp "$APPIMG" "release-out/Mail-Grid-${VERSION}-Linux-x86_64.AppImage"; fi
       - uses: actions/upload-artifact@v4
         with:
           name: release-linux
           path: |
-            src-tauri/target/release/bundle/deb/*.deb
-            src-tauri/target/release/bundle/appimage/*.AppImage
+            release-out/*.deb
+            release-out/*.AppImage
 
   publish:
     needs: [build-macos, build-windows, build-linux]
@@ -110,8 +125,13 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: node scripts/sign-github-release.mjs release-artifacts
-      - name: Publish GitHub Release
+      - name: Publish Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${{ github.ref_name }}" release-artifacts/* --title "Mail Grid ${{ github.ref_name }}" --generate-notes
+          TAG="${{ github.ref_name }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-artifacts/* --clobber
+          else
+            gh release create "$TAG" release-artifacts/* --title "Mail Grid ${TAG}" --generate-notes
+          fi

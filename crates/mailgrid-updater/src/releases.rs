@@ -7,7 +7,7 @@ use url::Url;
 
 pub const DEFAULT_GITHUB_REPO: &str = match option_env!("MAILGRID_GITHUB_REPO") {
     Some(v) => v,
-    None => "mailgrid/mail-grid",
+    None => "sagegrid9418/mail-grid",
 };
 
 pub const ALLOWED_TARGETS: &[&str] = &[
